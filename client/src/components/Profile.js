@@ -3,12 +3,15 @@ import React, { useEffect, useState } from 'react';
 function Profile() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [latestScore, setLatestScore] = useState(null);
 
   useEffect(() => {
     const fetchProtectedData = async () => {
       const token = localStorage.getItem('token');
+      const user = JSON.parse(localStorage.getItem('user'));
 
       try {
+        // Fetch protected info
         const res = await fetch('http://localhost:5000/api/protected', {
           headers: {
             'Authorization': `Bearer ${token}`
@@ -16,11 +19,20 @@ function Profile() {
         });
 
         const data = await res.json();
-
         if (res.ok) {
-          setMessage(data.message); // message from protected route
+          setMessage(data.message);
         } else {
           setError(data.message || 'Failed to fetch protected content.');
+        }
+
+        // ✅ Fetch latest score
+        if (user?._id) {
+          const scoreRes = await fetch(`http://localhost:5000/api/quiz/latest-score/${user._id}`);
+          const scoreData = await scoreRes.json();
+
+          if (scoreRes.ok && scoreData.score != null) {
+            setLatestScore(scoreData);
+          }
         }
       } catch (err) {
         setError('Server error.');
@@ -35,6 +47,21 @@ function Profile() {
       <h3>🔒 Protected Info</h3>
       {message && <p style={{ color: 'green' }}>{message}</p>}
       {error && <p style={{ color: 'red' }}>{error}</p>}
+
+      {latestScore && (
+        <div style={{ marginTop: '1rem' }}>
+          <h4>📊 Latest Quiz Score</h4>
+          <p>
+            You scored <strong>{latestScore.score}</strong> out of <strong>{latestScore.totalQuestions}</strong>
+            <br />
+            on {new Date(latestScore.completedAt).toLocaleString()}
+          </p>
+        </div>
+      )}
+
+      {!latestScore && (
+        <p style={{ marginTop: '1rem' }}>No quiz taken yet.</p>
+      )}
     </div>
   );
 }

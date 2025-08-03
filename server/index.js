@@ -14,10 +14,12 @@ const MONGO_URI = process.env.MONGO_URI;
 const authRoutes = require('./routes/authRoutes');
 const authMiddleware = require('./middleware/authMiddleware');
 const uploadRoute = require('./routes/upload');
+const quizRoutes = require('./routes/quiz');
 
 // 🔹 Use the route
 app.use('/api', authRoutes);
 app.use('/api', uploadRoute);
+app.use('/api/quiz', quizRoutes);
 
 // ✅ MongoDB connection
 mongoose.connect(MONGO_URI, { useNewUrlParser: true, useUnifiedTopology: true })
