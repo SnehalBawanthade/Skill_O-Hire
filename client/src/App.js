@@ -8,13 +8,15 @@ import Login from './components/Login';
 import Profile from './components/Profile';
 import ResumeUpload from './components/ResumeUpload';
 import TakeTest from './components/TakeTest';
-import QuizPage from './components/QuizPage'; // create this in next step
+import QuizPage from './components/QuizPage';
+import CourseRecommendations from './components/CourseRecommendations';
+import ProviderDashboard from './components/ProviderDashboard';
+import JobsPage from './components/JobsPage';
 
 function App() {
   const [user, setUser] = useState(null);
   const [showLogin, setShowLogin] = useState(true);
 
-  // Load user from localStorage on first render
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
@@ -23,7 +25,7 @@ function App() {
     }
   }, []);
 
-  const handleLogin = userData => {
+  const handleLogin = (userData) => {
     const updatedUser = { ...userData, _id: userData._id || userData.id };
     localStorage.setItem('user', JSON.stringify(updatedUser));
     setUser(updatedUser);
@@ -46,7 +48,9 @@ function App() {
                 <>
                   {showLogin ? <Login onLogin={handleLogin} /> : <Register />}
                   <p style={{ marginTop: 20 }}>
-                    {showLogin ? "Don't have an account?" : "Already have an account?"}
+                    {showLogin
+                      ? "Don't have an account?"
+                      : 'Already have an account?'}
                     <button
                       style={{ marginLeft: 10 }}
                       onClick={() => setShowLogin(!showLogin)}
@@ -55,6 +59,13 @@ function App() {
                     </button>
                   </p>
                 </>
+              ) : user.role === 'provider' ? (
+                <div>
+                  <h2>Welcome, {user.name} 👋</h2>
+                  <p>Role: {user.role}</p>
+                  <button onClick={handleLogout}>Logout</button>
+                  <ProviderDashboard />
+                </div>
               ) : (
                 <div>
                   <h2>Welcome, {user.name} 👋</h2>
@@ -72,8 +83,30 @@ function App() {
             }
           />
 
-          {/* Future route for actual quiz UI */}
           <Route path="/quiz/:quizId" element={<QuizPage />} />
+
+          <Route
+            path="/courses"
+            element={
+              user ? (
+                <CourseRecommendations skills={user.skills || []} />
+              ) : (
+                <p>Please log in to see course recommendations.</p>
+              )
+            }
+          />
+
+          {/* ✅ Jobs Page Route */}
+          <Route
+            path="/jobs"
+            element={
+              user ? (
+                <JobsPage />
+              ) : (
+                <p>Please log in to see job listings.</p>
+              )
+            }
+          />
         </Routes>
       </div>
     </Router>

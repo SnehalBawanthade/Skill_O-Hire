@@ -1,4 +1,3 @@
-// client/src/components/ResumeUpload.js
 import React, { useState } from 'react';
 
 function ResumeUpload() {
@@ -36,6 +35,12 @@ function ResumeUpload() {
       if (res.ok) {
         setSkills(data.skills);
         setMessage('✅ Skills extracted and saved!');
+
+        // ✅ Update user in localStorage with new skills
+        const user = JSON.parse(localStorage.getItem('user'));
+        const updatedUser = { ...user, skills: data.skills };
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+
       } else {
         setMessage(`❌ ${data.message || 'Upload failed.'}`);
       }

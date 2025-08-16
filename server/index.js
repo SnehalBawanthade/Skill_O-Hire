@@ -15,11 +15,19 @@ const authRoutes = require('./routes/authRoutes');
 const authMiddleware = require('./middleware/authMiddleware');
 const uploadRoute = require('./routes/upload');
 const quizRoutes = require('./routes/quiz');
+const courseRoutes = require("./routes/courses");
+const jobRoutes = require('./routes/jobs');
+const externalJobsRoutes = require('./routes/externalJobs');
 
 // 🔹 Use the route
 app.use('/api', authRoutes);
 app.use('/api', uploadRoute);
 app.use('/api/quiz', quizRoutes);
+app.use("/api/courses", courseRoutes);
+app.use('/api/jobs', jobRoutes);
+app.use('/api/jobs', externalJobsRoutes);
+
+
 
 // ✅ MongoDB connection
 mongoose.connect(MONGO_URI, { useNewUrlParser: true, useUnifiedTopology: true })
