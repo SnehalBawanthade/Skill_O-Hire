@@ -12,6 +12,7 @@ import QuizPage from './components/QuizPage';
 import CourseRecommendations from './components/CourseRecommendations';
 import ProviderDashboard from './components/ProviderDashboard';
 import JobsPage from './components/JobsPage';
+import AtsResults from './components/AtsResults';
 
 function App() {
   const [user, setUser] = useState(null);
@@ -96,7 +97,6 @@ function App() {
             }
           />
 
-          {/* ✅ Jobs Page Route */}
           <Route
             path="/jobs"
             element={
@@ -105,6 +105,14 @@ function App() {
               ) : (
                 <p>Please log in to see job listings.</p>
               )
+            }
+          />
+
+          {/* ✅ New ATS Results Route */}
+          <Route
+            path="/ats-results"
+            element={
+              user ? <AtsResults /> : <p>Please log in to see ATS results.</p>
             }
           />
         </Routes>

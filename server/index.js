@@ -18,6 +18,8 @@ const quizRoutes = require('./routes/quiz');
 const courseRoutes = require("./routes/courses");
 const jobRoutes = require('./routes/jobs');
 const externalJobsRoutes = require('./routes/externalJobs');
+const atsRoutes = require('./routes/atsRoutes');
+
 
 // 🔹 Use the route
 app.use('/api', authRoutes);
@@ -26,6 +28,7 @@ app.use('/api/quiz', quizRoutes);
 app.use("/api/courses", courseRoutes);
 app.use('/api/jobs', jobRoutes);
 app.use('/api/jobs', externalJobsRoutes);
+app.use('/api/ats', atsRoutes);
 
 
 
