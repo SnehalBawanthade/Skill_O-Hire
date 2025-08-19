@@ -6,29 +6,26 @@ function JobsPage() {
   const [externalJobs, setExternalJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [resumeFile, setResumeFile] = useState(null);
+  const [coverLetter, setCoverLetter] = useState('');
+  const [selectedJobId, setSelectedJobId] = useState('');
 
   useEffect(() => {
     const fetchJobs = async () => {
       const token = localStorage.getItem('token');
       try {
-        // 1) Internal jobs (MongoDB) — endpoint returns an ARRAY
         const internalRes = await axios.get('http://localhost:5000/api/jobs', {
-          // auth not required for this route, but harmless if present
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
         setInternalJobs(Array.isArray(internalRes.data) ? internalRes.data : []);
 
-        // 2) External jobs (SerpApi) — correct path is /api/jobs/external
         const externalRes = await axios.get('http://localhost:5000/api/jobs/external', {
-          headers: { Authorization: `Bearer ${token}` }, // required
+          headers: { Authorization: `Bearer ${token}` },
         });
         setExternalJobs(Array.isArray(externalRes.data?.jobs) ? externalRes.data.jobs : []);
       } catch (err) {
         console.error(err);
-        const msg =
-          err?.response?.data?.message ||
-          err?.message ||
-          'Failed to fetch jobs.';
+        const msg = err?.response?.data?.message || err?.message || 'Failed to fetch jobs.';
         setError(msg);
       } finally {
         setLoading(false);
@@ -37,6 +34,32 @@ function JobsPage() {
 
     fetchJobs();
   }, []);
+
+  const handleApply = async () => {
+    if (!resumeFile || !selectedJobId) {
+      alert('Please select a job and attach your resume.');
+      return;
+    }
+
+    const token = localStorage.getItem('token');
+    const formData = new FormData();
+    formData.append('jobId', selectedJobId);
+    formData.append('coverLetter', coverLetter);
+    formData.append('resume', resumeFile);
+
+    try {
+      await axios.post('http://localhost:5000/api/applications/apply', formData, {
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'multipart/form-data' },
+      });
+      alert('Application submitted!');
+      setResumeFile(null);
+      setCoverLetter('');
+      setSelectedJobId('');
+    } catch (err) {
+      console.error(err);
+      alert(err?.response?.data?.message || 'Error submitting application');
+    }
+  };
 
   if (loading) return <p>Loading jobs...</p>;
   if (error) return <p style={{ color: 'red' }}>{error}</p>;
@@ -69,6 +92,33 @@ function JobsPage() {
                   <em>Source: {job.source}</em>
                 </>
               ) : null}
+              {/* Internal Apply Section */}
+              {!job.applyLink && (
+                <div style={{ marginTop: '10px' }}>
+                  <input
+                    type="file"
+                    accept=".pdf,.doc,.docx"
+                    onChange={(e) => setResumeFile(e.target.files[0])}
+                  />
+                  <br />
+                  <textarea
+                    placeholder="Cover Letter (optional)"
+                    value={coverLetter}
+                    onChange={(e) => setCoverLetter(e.target.value)}
+                    style={{ marginTop: '5px', width: '100%' }}
+                  />
+                  <br />
+                  <button
+                    onClick={() => {
+                      setSelectedJobId(job._id);
+                      handleApply();
+                    }}
+                    style={{ marginTop: '5px' }}
+                  >
+                    Apply to this Job
+                  </button>
+                </div>
+              )}
             </li>
           ))}
         </ul>
