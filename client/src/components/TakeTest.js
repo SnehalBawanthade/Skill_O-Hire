@@ -36,12 +36,30 @@ function TakeTest({ user }) {
   };
 
   return (
-    <div style={{ marginTop: '2rem' }}>
-      <h3>📝 Take Skill Test</h3>
-      <button onClick={handleStartTest} disabled={loading}>
-        {loading ? 'Generating Quiz...' : 'Take Test'}
-      </button>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+    <div className="quiz-container">
+      <h3 className="card-title">📝 Skills Assessment</h3>
+      <div className="card-content">
+        <p>Test your knowledge and skills to get personalized course recommendations and job matches.</p>
+        
+        <div className="card-actions">
+          <button 
+            onClick={handleStartTest} 
+            disabled={loading}
+            className="btn btn-primary btn-lg"
+          >
+            {loading ? (
+              <>
+                <span className="spinner"></span>
+                Generating Quiz...
+              </>
+            ) : (
+              'Start Assessment'
+            )}
+          </button>
+        </div>
+        
+        {error && <div className="status-message status-error">{error}</div>}
+      </div>
     </div>
   );
 }

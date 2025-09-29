@@ -22,41 +22,93 @@ const CourseRecommendations = ({ skills }) => {
       });
   }, [selectedSkill]);
 
-  return (
-    <div className="p-6">
-      <h2 className="text-2xl font-bold mb-4">Recommended Courses for "{selectedSkill}"</h2>
+  if (skills.length === 0) {
+    return (
+      <div className="welcome-section">
+        <h2 className="welcome-title">No Skills Available</h2>
+        <p className="welcome-subtitle">
+          Take a skills assessment or upload your resume to get personalized course recommendations.
+        </p>
+      </div>
+    );
+  }
 
-      {skills.length > 1 && (
-        <select
-          className="mb-4 border rounded px-2 py-1"
-          value={selectedSkill}
-          onChange={(e) => setSelectedSkill(e.target.value)}
-        >
-          {skills.map((skill, index) => (
-            <option key={index} value={skill}>
-              {skill}
-            </option>
-          ))}
-        </select>
-      )}
+  return (
+    <div className="container">
+      <div className="welcome-section">
+        <h2 className="welcome-title">Course Recommendations</h2>
+        <p className="welcome-subtitle">
+          Personalized learning paths based on your skills assessment
+        </p>
+        
+        {skills.length > 1 && (
+          <div className="form-group" style={{ maxWidth: '300px', margin: '0 auto' }}>
+            <label className="form-label">Select Skill to Explore</label>
+            <select
+              className="form-select"
+              value={selectedSkill}
+              onChange={(e) => setSelectedSkill(e.target.value)}
+            >
+              {skills.map((skill, index) => (
+                <option key={index} value={skill}>
+                  {skill}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      </div>
 
       {loading ? (
-        <p>Loading courses...</p>
+        <div className="loading">
+          <div className="spinner"></div>
+          <span>Finding courses for "{selectedSkill}"...</span>
+        </div>
       ) : courses.length === 0 ? (
-        <p>No courses found.</p>
+        <div className="welcome-section">
+          <h2 className="welcome-title">No Courses Found</h2>
+          <p className="welcome-subtitle">
+            We couldn't find courses for "{selectedSkill}". Try another skill or check back later.
+          </p>
+        </div>
       ) : (
-        <ul className="space-y-2">
+        <div className="dashboard-grid">
           {courses.map((course, i) => (
-            <li key={i} className="border p-3 rounded-lg shadow hover:bg-gray-50">
-              <a href={course.link} target="_blank" rel="noopener noreferrer" className="text-blue-600 font-medium">
-                {course.title}
-              </a>
-            </li>
+            <div key={i} className="course-card">
+              <h3 className="course-title">{course.title}</h3>
+              {course.provider && <p className="course-provider">by {course.provider}</p>}
+              
+              {course.description && (
+                <div className="course-description">
+                  {course.description.length > 120 
+                    ? `${course.description.substring(0, 120)}...` 
+                    : course.description
+                  }
+                </div>
+              )}
+              
+              <div className="course-meta">
+                {course.duration && <span>⏱️ {course.duration}</span>}
+                {course.level && <span>📊 {course.level}</span>}
+              </div>
+              
+              <div className="card-actions">
+                <a 
+                  href={course.link} 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="btn btn-primary"
+                >
+                  View Course
+                </a>
+              </div>
+            </div>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );
 };
 
 export default CourseRecommendations;
+

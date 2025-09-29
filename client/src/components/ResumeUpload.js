@@ -69,42 +69,78 @@ function ResumeUpload() {
   };
 
   return (
-    <div style={{ marginTop: '2rem' }}>
-      <h3>📄 Upload Resume</h3>
-      <input type="file" accept=".pdf,.docx" onChange={handleFileChange} />
-      <button onClick={handleUpload} style={{ marginLeft: '10px' }}>Upload</button>
-      {message && <p>{message}</p>}
+    <div className="upload-section">
+      <h3 className="card-title">📄 Resume Upload</h3>
+      
+      <div className="upload-area" onClick={() => document.getElementById('file-input').click()}>
+        <div className="upload-icon">📁</div>
+        <div className="upload-text">
+          {file ? `Selected: ${file.name}` : 'Click to select resume file'}
+        </div>
+        <div className="upload-hint">Supports PDF and DOCX files</div>
+        <input
+          id="file-input"
+          type="file"
+          accept=".pdf,.docx"
+          onChange={handleFileChange}
+          style={{ display: 'none' }}
+        />
+      </div>
 
-      {skills.length > 0 && (
-        <>
-          <h4>🧠 Extracted Skills:</h4>
-          <ul>
-            {skills.map((skill, i) => (
-              <li key={i}>{skill}</li>
-            ))}
-          </ul>
-        </>
+      <div className="card-actions">
+        <button onClick={handleUpload} className="btn btn-primary">
+          Upload Resume
+        </button>
+      </div>
+
+      {message && (
+        <div className={`status-message ${message.includes('✅') ? 'status-success' : 'status-error'}`}>
+          {message}
+        </div>
       )}
 
-      {/* 🔹 ATS Confirmation Modal */}
+      {skills.length > 0 && (
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">🧠 Extracted Skills</h4>
+            <span className="card-subtitle">{skills.length} skills found</span>
+          </div>
+          <div className="skills-grid">
+            {skills.map((skill, i) => (
+              <div key={i} className="skill-tag">
+                {skill}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ATS Confirmation Modal */}
       {showATSModal && (
-        <div style={{
-          marginTop: "20px",
-          padding: "15px",
-          border: "1px solid gray",
-          borderRadius: "8px",
-          background: "#f9f9f9"
-        }}>
-          <h4>⚡ Do you want to check your resume with ATS?</h4>
-          <textarea
-            placeholder="Paste the job description here..."
-            value={jobDescription}
-            onChange={(e) => setJobDescription(e.target.value)}
-            style={{ width: "100%", height: "80px", marginBottom: "10px" }}
-          />
-          <div>
-            <button onClick={handleATSCheck} style={{ marginRight: "10px" }}>Yes, Check ATS</button>
-            <button onClick={() => setShowATSModal(false)}>No, Thanks</button>
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">⚡ ATS Compatibility Check</h4>
+            <span className="card-subtitle">Optimize your resume</span>
+          </div>
+          <div className="card-content">
+            <p>Check how well your resume matches with specific job descriptions using our ATS analysis tool.</p>
+            <div className="form-group">
+              <label className="form-label">Job Description</label>
+              <textarea
+                className="form-textarea"
+                placeholder="Paste the job description here to analyze compatibility..."
+                value={jobDescription}
+                onChange={(e) => setJobDescription(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="card-actions">
+            <button onClick={handleATSCheck} className="btn btn-primary">
+              Analyze ATS Compatibility
+            </button>
+            <button onClick={() => setShowATSModal(false)} className="btn btn-outline">
+              Cancel
+            </button>
           </div>
         </div>
       )}

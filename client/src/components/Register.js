@@ -46,54 +46,65 @@ function Register() {
   };
 
   return (
-    <div style={{ maxWidth: 400, margin: 'auto', padding: 20 }}>
-      <h2>Register</h2>
-      {message && <p style={{ color: 'green' }}>{message}</p>}
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+    <div className="form-container">
+      <h2 className="form-title">Create Account</h2>
+      {message && <div className="status-message status-success">{message}</div>}
+      {error && <div className="status-message status-error">{error}</div>}
       <form onSubmit={handleSubmit}>
-        <div>
-          <label>Name:</label><br />
+        <div className="form-group">
+          <label className="form-label">Full Name</label>
           <input
             type="text"
             name="name"
             value={formData.name}
             onChange={handleChange}
+            className="form-input"
+            placeholder="Enter your full name"
             required
           />
         </div>
 
-        <div>
-          <label>Email:</label><br />
+        <div className="form-group">
+          <label className="form-label">Email Address</label>
           <input
             type="email"
             name="email"
             value={formData.email}
             onChange={handleChange}
+            className="form-input"
+            placeholder="Enter your email"
             required
           />
         </div>
 
-        <div>
-          <label>Password:</label><br />
+        <div className="form-group">
+          <label className="form-label">Password</label>
           <input
             type="password"
             name="password"
             value={formData.password}
             onChange={handleChange}
+            className="form-input"
+            placeholder="Create a password"
             required
           />
         </div>
 
-        <div>
-          <label>Role:</label><br />
-          <select name="role" value={formData.role} onChange={handleChange}>
+        <div className="form-group">
+          <label className="form-label">Account Type</label>
+          <select 
+            name="role" 
+            value={formData.role} 
+            onChange={handleChange}
+            className="form-select"
+          >
             <option value="seeker">Job Seeker</option>
             <option value="provider">Job Provider</option>
           </select>
         </div>
 
-        <button type="submit" style={{ marginTop: 10 }}>
-          Register
+        <button type="submit" className="btn btn-primary form-button">
+          Create Account
         </button>
       </form>
     </div>

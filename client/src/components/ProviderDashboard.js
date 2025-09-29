@@ -38,7 +38,7 @@ export default function ProviderDashboard() {
     } catch (err) {
       console.error(err);
     }
-  }, [user._id, api]); // api is stable here, no warning
+  }, [user._id, api]);
 
   useEffect(() => {
     fetchJobs();
@@ -52,7 +52,7 @@ export default function ProviderDashboard() {
     e.preventDefault();
     try {
       await api.post('/api/jobs/post', { ...formData, postedBy: user._id });
-      alert('Job posted!');
+      alert('Job posted successfully!');
       setFormData({ title: '', company: '', location: '', description: '' });
       setShowForm(false);
       fetchJobs();
@@ -62,59 +62,182 @@ export default function ProviderDashboard() {
     }
   };
 
+  const providerJobs = jobs.filter(job => job.postedBy === user._id);
+
+  const toAbsoluteUrl = (maybeRelative) => {
+    if (!maybeRelative) return '';
+    if (/^https?:\/\//i.test(maybeRelative)) return maybeRelative;
+    const path = maybeRelative.startsWith('/') ? maybeRelative.slice(1) : maybeRelative;
+    return `http://localhost:5000/${path}`;
+  };
+
   return (
-    <div style={{ padding: '20px' }}>
-      <h2>📢 Job Provider Dashboard</h2>
-      <p>Welcome, <strong>{user?.name}</strong>!</p>
-      <p>You are logged in as a <strong>{user?.role}</strong>.</p>
+    <div className="container">
+      <div className="dashboard-grid">
+        {/* Job Posting Form */}
+        <div className="dashboard-card">
+          <h3 className="card-title">📢 Post New Job</h3>
+          <div className="card-content">
+            <button 
+              onClick={() => setShowForm(!showForm)} 
+              className="btn btn-primary"
+            >
+              {showForm ? 'Cancel' : '+ Post a New Job'}
+            </button>
 
-      <div style={{ marginTop: '20px' }}>
-        <button onClick={() => setShowForm(!showForm)}>
-          {showForm ? 'Cancel' : '+ Post a New Job'}
-        </button>
+            {showForm && (
+              <form onSubmit={handleSubmit} className="form-container" style={{ marginTop: '20px', maxWidth: '100%' }}>
+                <div className="form-group">
+                  <label className="form-label">Job Title</label>
+                  <input 
+                    type="text" 
+                    name="title" 
+                    placeholder="e.g., Senior Software Engineer" 
+                    value={formData.title} 
+                    onChange={handleChange} 
+                    className="form-input"
+                    required 
+                  />
+                </div>
+                
+                <div className="form-group">
+                  <label className="form-label">Company</label>
+                  <input 
+                    type="text" 
+                    name="company" 
+                    placeholder="Company name" 
+                    value={formData.company} 
+                    onChange={handleChange} 
+                    className="form-input"
+                    required 
+                  />
+                </div>
+                
+                <div className="form-group">
+                  <label className="form-label">Location</label>
+                  <input 
+                    type="text" 
+                    name="location" 
+                    placeholder="City, State or Remote" 
+                    value={formData.location} 
+                    onChange={handleChange} 
+                    className="form-input"
+                    required 
+                  />
+                </div>
+                
+                <div className="form-group">
+                  <label className="form-label">Job Description</label>
+                  <textarea 
+                    name="description" 
+                    placeholder="Describe the role, requirements, and responsibilities..." 
+                    value={formData.description} 
+                    onChange={handleChange} 
+                    className="form-textarea"
+                    required 
+                  />
+                </div>
+                
+                <button type="submit" className="btn btn-success form-button">
+                  Post Job
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
 
-        {showForm && (
-          <form onSubmit={handleSubmit} style={{ marginTop: '15px' }}>
-            <input type="text" name="title" placeholder="Job Title" value={formData.title} onChange={handleChange} required /><br />
-            <input type="text" name="company" placeholder="Company" value={formData.company} onChange={handleChange} required /><br />
-            <input type="text" name="location" placeholder="Location" value={formData.location} onChange={handleChange} required /><br />
-            <textarea name="description" placeholder="Job Description" value={formData.description} onChange={handleChange} required /><br />
-            <button type="submit">Submit Job</button>
-          </form>
-        )}
-
-        <div style={{ marginTop: '30px' }}>
-          <h3>Your Posted Jobs</h3>
-          {jobs.filter(job => job.postedBy === user._id).length > 0 ? (
-            jobs.filter(job => job.postedBy === user._id).map(job => (
-              <div key={job._id} style={{ border: '1px solid #ccc', padding: '10px', margin: '10px 0' }}>
-                <h4>{job.title}</h4>
-                <p>{job.company} — {job.location}</p>
-                <p>{job.description}</p>
-
-                <h5>Applicants:</h5>
-                {applicants[job._id]?.length > 0 ? (
-                  <ul>
-                    {applicants[job._id].map(app => (
-                      <li key={app._id}>
-                        <strong>{app.applicant?.name}</strong> — {app.coverLetter || '(No cover letter)'}
-                        {app.resumeUrl && (
-                          <div>
-                            <a href={app.resumeUrl} target="_blank" rel="noreferrer">
-                              Download Resume
-                            </a>
-                          </div>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p style={{ fontStyle: 'italic' }}>(No applicants yet)</p>
-                )}
+        {/* Job Statistics */}
+        <div className="dashboard-card">
+          <h3 className="card-title">📊 Job Statistics</h3>
+          <div className="card-content">
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">Active Jobs</h4>
+                <span className="card-subtitle">{providerJobs.length}</span>
               </div>
-            ))
+            </div>
+            
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">Total Applicants</h4>
+                <span className="card-subtitle">
+                  {Object.values(applicants).reduce((sum, apps) => sum + apps.length, 0)}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Posted Jobs Section */}
+      <div className="dashboard-card" style={{ marginTop: '30px' }}>
+        <h3 className="card-title">Your Posted Jobs</h3>
+        <div className="card-content">
+          {providerJobs.length > 0 ? (
+            <div className="dashboard-grid">
+              {providerJobs.map(job => (
+                <div key={job._id} className="job-card">
+                  <h4 className="job-title">{job.title}</h4>
+                  <p className="job-company">{job.company}</p>
+                  <p className="job-location">📍 {job.location}</p>
+                  <div className="job-description">
+                    {job.description.length > 150 
+                      ? `${job.description.substring(0, 150)}...` 
+                      : job.description
+                    }
+                  </div>
+
+                  <div className="card">
+                    <div className="card-header">
+                      <h5 className="card-title">Applicants ({applicants[job._id]?.length || 0})</h5>
+                    </div>
+                    <div className="card-content">
+                      {applicants[job._id]?.length > 0 ? (
+                        <div className="dashboard-grid">
+                          {applicants[job._id].map(app => {
+                            const resumeHref = toAbsoluteUrl(app.resumeUrl);
+                            return (
+                              <div key={app._id} className="card">
+                                <div className="card-header">
+                                  <h6 className="card-title">{app.applicant?.name}</h6>
+                                </div>
+                                <div className="card-content">
+                                  <p>{app.coverLetter || '(No cover letter provided)'}</p>
+                                  {resumeHref && (
+                                    <div className="card-actions">
+                                      <a 
+                                        href={resumeHref}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        download
+                                        className="btn btn-outline btn-sm"
+                                      >
+                                        📄 Download Resume
+                                      </a>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <p style={{ fontStyle: 'italic', color: 'var(--text-muted)' }}>
+                          No applicants yet
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : (
-            <p style={{ marginTop: '10px', fontStyle: 'italic' }}>(Your posted jobs will appear here.)</p>
+            <div className="welcome-section">
+              <h4 className="welcome-title">No Jobs Posted Yet</h4>
+              <p className="welcome-subtitle">
+                Start by posting your first job opening to attract talented candidates.
+              </p>
+            </div>
           )}
         </div>
       </div>

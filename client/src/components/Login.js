@@ -44,34 +44,38 @@ function Login({ onLogin }) {
   };
 
   return (
-    <div style={{ maxWidth: 400, margin: 'auto', padding: 20 }}>
-      <h2>Login</h2>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+    <div className="form-container">
+      <h2 className="form-title">Welcome Back</h2>
+      {error && <div className="status-message status-error">{error}</div>}
       <form onSubmit={handleSubmit}>
-        <div>
-          <label>Email:</label><br />
+        <div className="form-group">
+          <label className="form-label">Email Address</label>
           <input
             type="email"
             name="email"
             value={formData.email}
             onChange={handleChange}
+            className="form-input"
+            placeholder="Enter your email"
             required
           />
         </div>
 
-        <div>
-          <label>Password:</label><br />
+        <div className="form-group">
+          <label className="form-label">Password</label>
           <input
             type="password"
             name="password"
             value={formData.password}
             onChange={handleChange}
+            className="form-input"
+            placeholder="Enter your password"
             required
           />
         </div>
 
-        <button type="submit" style={{ marginTop: 10 }}>
-          Login
+        <button type="submit" className="btn btn-primary form-button">
+          Sign In
         </button>
       </form>
     </div>

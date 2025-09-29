@@ -60,34 +60,70 @@ function Profile() {
   };
 
   return (
-    <div style={{ marginTop: 30 }}>
-      <h3>🔒 Protected Info</h3>
-      {message && <p style={{ color: 'green' }}>{message}</p>}
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+    <div className="profile-section">
+      <div className="profile-header">
+        <div className="profile-avatar">
+          👤
+        </div>
+        <div className="profile-info">
+          <h3>Profile Information</h3>
+          <p>Manage your account and view your progress</p>
+        </div>
+      </div>
+
+      {message && <div className="status-message status-success">{message}</div>}
+      {error && <div className="status-message status-error">{error}</div>}
 
       {latestScore && (
-        <div style={{ marginTop: '1rem' }}>
-          <h4>📊 Latest Quiz Score</h4>
-          <p>
-            You scored <strong>{latestScore.score}</strong> out of{' '}
-            <strong>{latestScore.totalQuestions}</strong>
-            <br />
-            on {new Date(latestScore.completedAt).toLocaleString()}
-          </p>
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">📊 Latest Quiz Score</h4>
+            <span className="card-subtitle">
+              {new Date(latestScore.completedAt).toLocaleDateString()}
+            </span>
+          </div>
+          <div className="card-content">
+            <p>
+              You scored <strong>{latestScore.score}</strong> out of{' '}
+              <strong>{latestScore.totalQuestions}</strong> questions
+            </p>
+            <div className="progress-container">
+              <div 
+                className="progress-bar" 
+                style={{ width: `${(latestScore.score / latestScore.totalQuestions) * 100}%` }}
+              ></div>
+            </div>
+          </div>
         </div>
       )}
 
-      {!latestScore && <p style={{ marginTop: '1rem' }}>No quiz taken yet.</p>}
+      {!latestScore && (
+        <div className="card">
+          <div className="card-content">
+            <p>No quiz taken yet. Take a skills assessment to get started!</p>
+          </div>
+        </div>
+      )}
 
       {skills.length > 0 && (
-        <div style={{ marginTop: '1.5rem' }}>
-          <button onClick={handleCourseClick}>🎓 View Recommended Courses</button>
-          <button
-            onClick={handleJobsClick}
-            style={{ marginLeft: '10px' }}
-          >
-            💼 View Jobs
-          </button>
+        <div className="skills-section">
+          <h4>Your Skills</h4>
+          <div className="skills-grid">
+            {skills.map((skill, index) => (
+              <div key={index} className="skill-tag">
+                {skill}
+              </div>
+            ))}
+          </div>
+          
+          <div className="card-actions">
+            <button onClick={handleCourseClick} className="btn btn-primary">
+              🎓 View Recommended Courses
+            </button>
+            <button onClick={handleJobsClick} className="btn btn-secondary">
+              💼 View Jobs
+            </button>
+          </div>
         </div>
       )}
     </div>

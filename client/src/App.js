@@ -1,8 +1,12 @@
 // App.js
 import React, { useState, useEffect } from 'react';
 import './App.css';
+import './components.css';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
+import Navigation from './components/Navigation';
+import LandingPage from './components/LandingPage';
+import UserDashboard from './components/UserDashboard';
 import Register from './components/Register';
 import Login from './components/Login';
 import Profile from './components/Profile';
@@ -16,7 +20,8 @@ import AtsResults from './components/AtsResults';
 
 function App() {
   const [user, setUser] = useState(null);
-  const [showLogin, setShowLogin] = useState(true);
+  const [showLogin, setShowLogin] = useState(false);
+  const [showRegister, setShowRegister] = useState(false);
 
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
@@ -30,6 +35,8 @@ function App() {
     const updatedUser = { ...userData, _id: userData._id || userData.id };
     localStorage.setItem('user', JSON.stringify(updatedUser));
     setUser(updatedUser);
+    setShowLogin(false);
+    setShowRegister(false);
   };
 
   const handleLogout = () => {
@@ -38,84 +45,232 @@ function App() {
     setUser(null);
   };
 
+  const handleShowLogin = () => {
+    setShowLogin(true);
+    setShowRegister(false);
+  };
+
+  const handleShowRegister = () => {
+    setShowRegister(true);
+    setShowLogin(false);
+  };
+
+  const handleCloseAuth = () => {
+    setShowLogin(false);
+    setShowRegister(false);
+  };
+
   return (
     <Router>
       <div className="App">
-        <Routes>
-          <Route
-            path="/"
-            element={
-              !user ? (
-                <>
-                  {showLogin ? <Login onLogin={handleLogin} /> : <Register />}
-                  <p style={{ marginTop: 20 }}>
-                    {showLogin
-                      ? "Don't have an account?"
-                      : 'Already have an account?'}
-                    <button
-                      style={{ marginLeft: 10 }}
-                      onClick={() => setShowLogin(!showLogin)}
-                    >
-                      {showLogin ? 'Register' : 'Login'}
-                    </button>
-                  </p>
-                </>
-              ) : user.role === 'provider' ? (
-                <div>
-                  <h2>Welcome, {user.name} 👋</h2>
-                  <p>Role: {user.role}</p>
-                  <button onClick={handleLogout}>Logout</button>
+        {/* Navigation */}
+        {user && <Navigation user={user} onLogout={handleLogout} />}
+
+        <main className="main-content">
+          <Routes>
+            {/* Landing Page Route */}
+            <Route
+              path="/"
+              element={
+                !user ? (
+                  <LandingPage 
+                    onShowLogin={handleShowLogin}
+                    onShowRegister={handleShowRegister}
+                  />
+                ) : user.role === 'provider' ? (
                   <ProviderDashboard />
-                </div>
-              ) : (
-                <div>
-                  <h2>Welcome, {user.name} 👋</h2>
-                  <p>Role: {user.role}</p>
-                  <button onClick={handleLogout}>Logout</button>
-                  <Profile />
-                  {user.role === 'seeker' && (
-                    <>
-                      <ResumeUpload />
-                      <TakeTest user={user} />
-                    </>
-                  )}
-                </div>
-              )
-            }
-          />
+                ) : (
+                  <UserDashboard user={user} />
+                )
+              }
+            />
 
-          <Route path="/quiz/:quizId" element={<QuizPage />} />
+            {/* Auth Routes */}
+            <Route
+              path="/login"
+              element={
+                !user ? (
+                  <div className="auth-container">
+                    <Login onLogin={handleLogin} />
+                    <div className="auth-switch">
+                      <p>
+                        Don't have an account?{' '}
+                        <button onClick={handleShowRegister} className="switch-btn">
+                          Register
+                        </button>
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <UserDashboard user={user} />
+                )
+              }
+            />
 
-          <Route
-            path="/courses"
-            element={
-              user ? (
-                <CourseRecommendations skills={user.skills || []} />
-              ) : (
-                <p>Please log in to see course recommendations.</p>
-              )
-            }
-          />
+            <Route
+              path="/register"
+              element={
+                !user ? (
+                  <div className="auth-container">
+                    <Register onRegister={handleLogin} />
+                    <div className="auth-switch">
+                      <p>
+                        Already have an account?{' '}
+                        <button onClick={handleShowLogin} className="switch-btn">
+                          Login
+                        </button>
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <UserDashboard user={user} />
+                )
+              }
+            />
 
-          <Route
-            path="/jobs"
-            element={
-              user ? (
-                <JobsPage />
-              ) : (
-                <p>Please log in to see job listings.</p>
-              )
-            }
-          />
+            {/* Protected Routes */}
+            <Route
+              path="/profile"
+              element={
+                user ? (
+                  <div className="page-container">
+                    <div className="page-header">
+                      <h1 className="page-title">Profile Settings</h1>
+                      <p className="page-subtitle">Manage your account and preferences</p>
+                    </div>
+                    <Profile />
+                  </div>
+                ) : (
+                  <LandingPage 
+                    onShowLogin={handleShowLogin}
+                    onShowRegister={handleShowRegister}
+                  />
+                )
+              }
+            />
 
-          {/* ✅ New ATS Results Route */}
-          <Route
-            path="/ats-results"
-            element={
-              user ? <AtsResults /> : <p>Please log in to see ATS results.</p>
-            }
-          />
-        </Routes>
+            <Route
+              path="/resume"
+              element={
+                user ? (
+                  <div className="page-container">
+                    <div className="page-header">
+                      <h1 className="page-title">Resume Management</h1>
+                      <p className="page-subtitle">Upload and optimize your resume for ATS systems</p>
+                    </div>
+                    <ResumeUpload />
+                  </div>
+                ) : (
+                  <LandingPage 
+                    onShowLogin={handleShowLogin}
+                    onShowRegister={handleShowRegister}
+                  />
+                )
+              }
+            />
+
+            <Route
+              path="/assessment"
+              element={
+                user ? (
+                  <div className="page-container">
+                    <div className="page-header">
+                      <h1 className="page-title">Skills Assessment</h1>
+                      <p className="page-subtitle">Evaluate your skills and get personalized recommendations</p>
+                    </div>
+                    <TakeTest user={user} />
+                  </div>
+                ) : (
+                  <LandingPage 
+                    onShowLogin={handleShowLogin}
+                    onShowRegister={handleShowRegister}
+                  />
+                )
+              }
+            />
+
+            <Route path="/quiz/:quizId" element={<QuizPage />} />
+
+            <Route
+              path="/courses"
+              element={
+                user ? (
+                  <div className="page-container">
+                    <div className="page-header">
+                      <h1 className="page-title">Course Recommendations</h1>
+                      <p className="page-subtitle">Personalized learning paths based on your skills assessment</p>
+                    </div>
+                    <CourseRecommendations skills={user.skills || []} />
+                  </div>
+                ) : (
+                  <LandingPage 
+                    onShowLogin={handleShowLogin}
+                    onShowRegister={handleShowRegister}
+                  />
+                )
+              }
+            />
+
+            <Route
+              path="/jobs"
+              element={
+                user ? (
+                  <div className="page-container">
+                    <div className="page-header">
+                      <h1 className="page-title">Job Opportunities</h1>
+                      <p className="page-subtitle">Discover positions that match your skills and experience</p>
+                    </div>
+                    <JobsPage />
+                  </div>
+                ) : (
+                  <LandingPage 
+                    onShowLogin={handleShowLogin}
+                    onShowRegister={handleShowRegister}
+                  />
+                )
+              }
+            />
+
+            <Route
+              path="/ats-results"
+              element={
+                user ? (
+                  <div className="page-container">
+                    <div className="page-header">
+                      <h1 className="page-title">ATS Analysis Results</h1>
+                      <p className="page-subtitle">See how your resume performs with Applicant Tracking Systems</p>
+                    </div>
+                    <AtsResults />
+                  </div>
+                ) : (
+                  <LandingPage 
+                    onShowLogin={handleShowLogin}
+                    onShowRegister={handleShowRegister}
+                  />
+                )
+              }
+            />
+          </Routes>
+        </main>
+
+        {/* Auth Modals */}
+        {showLogin && (
+          <div className="auth-modal-overlay" onClick={handleCloseAuth}>
+            <div className="auth-modal" onClick={(e) => e.stopPropagation()}>
+              <button className="close-btn" onClick={handleCloseAuth}>×</button>
+              <Login onLogin={handleLogin} />
+            </div>
+          </div>
+        )}
+
+        {showRegister && (
+          <div className="auth-modal-overlay" onClick={handleCloseAuth}>
+            <div className="auth-modal" onClick={(e) => e.stopPropagation()}>
+              <button className="close-btn" onClick={handleCloseAuth}>×</button>
+              <Register onRegister={handleLogin} />
+            </div>
+          </div>
+        )}
       </div>
     </Router>
   );
